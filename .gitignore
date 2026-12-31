@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+.pytest_cache/
+.mypy_cache/
+.streamlit/secrets.toml
+
+.DS_Store
+Thumbs.db
+
+mysql-init.txt
+
+# Backup and private images
+static/css/#auth.css
+static/css/#style_backup.css
+templates/index_backup.html
+static/images/developer.jpg
+static/images/supervisor_slcp.jfif
+static/images/supervisor_soc.jfif

@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisis Penggolongan Kata | MLP</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+:root {
+    --brown: #684233;
+    --brown-dark: #503125;
+    --blue: #D8EEFA;
+    --blue-dark: #55A5D5;
+    --cream: #FFFCF9;
+    --text: #3E3029;
+    --muted: #7E7771;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #F8F5F1;
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
+}
+.mlp-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+.mlp-sidebar {
+    width: 138px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #704735, #513326);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 9px;
+}
+.sidebar-logo {
+    width: 116px;
+    height: 100px;
+    object-fit: contain;
+    background: #FFF9F1;
+    border-radius: 18px;
+    padding: 5px;
+    margin-bottom: 23px;
+}
+.sidebar-menu {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 13px;
+    color: #FFF9F3;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .2s;
+}
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background: var(--blue);
+    color: var(--brown);
+}
+.sidebar-menu i { font-size: 16px; }
+
+.main-area {
+    flex: 1;
+    min-width: 0;
+    overflow: visible;
+}
+
+/* HEADER */
+.analysis-header {
+    min-height: 101px;
+    padding: 22px 28px;
+    background: linear-gradient(110deg, #DDF0FA, #A8D6EC);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    overflow: visible;
+    isolation: isolate;
+    z-index: 10;
+}
+.analysis-header::after {
+    content: "";
+    position: absolute;
+    bottom: -25px;
+    left: -2%;
+    width: 104%;
+    height: 38px;
+    background: #F9F6F2;
+    border-radius: 50% 50% 0 0;
+    pointer-events: none;
+    z-index: -1;
+}
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+}
+.header-title > i {
+    font-size: 37px;
+    color: #24678C;
+    flex-shrink: 0;
+}
+.header-title h1 {
+    margin: 0;
+    color: var(--brown);
+    font-size: 27px;
+    font-weight: 800;
+}
+.header-title p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #41566A;
+}
+.header-actions {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+}
+.header-icon, .user-pill {
+    background: rgba(255,255,255,.9);
+    color: #315B75;
+    border: none;
+    border-radius: 30px;
+    padding: 9px 12px;
+    font-size: 12px;
+}
+.header-icon { cursor: pointer; }
+.user-dropdown { position: relative; }
+.user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 240px;
+    cursor: pointer;
+    font-weight: 700;
+}
+.user-pill .username-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.user-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 175px;
+    padding: 7px;
+    background: #fff;
+    border: 1px solid #EDE3DC;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.13);
+    z-index: 1000;
+}
+.user-dropdown-menu.show { display: block; }
+.user-dropdown-menu button,
+.user-dropdown-menu a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #503125;
+    text-decoration: none;
+    text-align: left;
+    font-size: 12px;
+    cursor: pointer;
+}
+.user-dropdown-menu button:hover,
+.user-dropdown-menu a:hover {
+    background: #E2F2FA;
+}
+
+/* PROFILE MODAL */
+.profile-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: rgba(0,0,0,.4);
+}
+.profile-modal.show { display: flex; }
+.profile-card {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    padding: 28px;
+    border-radius: 18px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+}
+.profile-icon {
+    font-size: 48px;
+    color: #55A5D5;
+}
+.profile-card h3 {
+    color: var(--brown);
+    font-size: 19px;
+    margin: 10px 0 20px;
+}
+.profile-card p {
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+.profile-card strong {
+    color: var(--brown-dark);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.profile-close {
+    position: absolute;
+    top: 8px;
+    right: 13px;
+    border: none;
+    background: none;
+    font-size: 25px;
+    color: #777;
+    cursor: pointer;
+}
+.profile-ok {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 10px;
+    border: none;
+    border-radius: 20px;
+    background: var(--brown);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* MAIN CONTENT */
+.analysis-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1500px;
+    width: 100%;
+    margin: auto;
+    padding: 32px 20px 30px;
+}
+.analysis-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(245px, .9fr);
+    gap: 15px;
+    align-items: start;
+}
+.analysis-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #DDECF4;
+    padding: 3px;
+    border-radius: 14px;
+    margin-bottom: 13px;
+    gap: 3px;
+}
+.analysis-tab {
+    border: none;
+    border-radius: 11px;
+    padding: 11px 5px;
+    background: transparent;
+    color: #354957;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+.analysis-tab i { margin-right: 5px; }
+.analysis-tab.active {
+    background: var(--brown);
+    color: white;
+    box-shadow: 0 3px 8px rgba(80,49,37,.15);
+}
+.panel-card, .side-card {
+    background: var(--cream);
+    border: 1px solid #EDE3DC;
+    border-radius: 17px;
+    padding: 14px;
+    box-shadow: 0 4px 12px rgba(83,59,44,.08);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 11px;
+}
+.panel-heading h3 {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--brown);
+    margin: 0;
+}
+.clear-button {
+    border: none;
+    background: transparent;
+    color: #806A5E;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.clear-button:hover { color: #C44837; }
+.text-input {
+    display: block;
+    width: 100%;
+    height: 210px;
+    padding: 14px;
+    resize: vertical;
+    border: 1px solid #D8DDE0;
+    border-radius: 12px;
+    outline: none;
+    background: white;
+    color: #3E3029;
+    font-size: 13px;
+    line-height: 1.7;
+    transition: .2s;
+}
+.text-input:focus {
+    border-color: #73B8DF;
+    box-shadow: 0 0 0 3px rgba(115,184,223,.16);
+}
+.text-input::placeholder { color: #A19C98; }
+.input-stats {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+    color: #77736E;
+    font-size: 10px;
+}
+.stat-group { display: flex; gap: 13px; flex-wrap: wrap; }
+.input-stats i { color: #6C8A9C; margin-right: 3px; }
+.sample-area {
+    margin-top: 13px;
+    background: #E2F2FA;
+    padding: 8px;
+    border-radius: 11px;
+}
+.sample-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--brown);
+    font-size: 11px;
+    font-weight: 800;
+    margin-right: 5px;
+}
+.sample-buttons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.sample-btn {
+    border: 1px solid #E0EAF0;
+    background: white;
+    border-radius: 20px;
+    padding: 6px 9px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #405466;
+    cursor: pointer;
+    transition: .2s;
+}
+.sample-btn:hover, .sample-btn.selected {
+    background: var(--brown);
+    color: white;
+}
+
+/* FILE UPLOAD */
+.upload-box {
+    min-height: 210px;
+    border: 2px dashed #A9CFE3;
+    background: #F5FAFD;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 22px;
+    text-align: center;
+    cursor: pointer;
+}
+.upload-box > i {
+    font-size: 42px;
+    color: #529DCB;
+    margin-bottom: 8px;
+}
+.upload-box h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brown);
+}
+.upload-box p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+.upload-box input { max-width: 100%; font-size: 11px; }
+.selected-file {
+    margin-top: 10px;
+    color: #327A9F;
+    font-size: 11px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.file-picker-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #684233;
+    color: white;
+    padding: 9px 20px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 5px;
+    cursor: pointer;
+    transition: .2s;
+}
+.file-picker-button:hover {
+    background: #503125;
+    transform: translateY(-2px);
+}
+
+/* ADVANCED SETTINGS */
+.setting-item {
+    padding: 13px 5px;
+    border-bottom: 1px solid #EEE5DF;
+}
+.setting-item:last-child { border-bottom: none; }
+.setting-item strong {
+    display: block;
+    color: var(--brown);
+    font-size: 12px;
+}
+.setting-item small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 3px;
+}
+.setting-item input {
+    accent-color: #4B9AC8;
+    margin-right: 6px;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+}
+.side-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: var(--brown);
+    font-size: 14px;
+    font-weight: 800;
+}
+.tagset-description {
+    color: #77736E;
+    font-size: 10px;
+    margin: -4px 0 9px;
+}
+.tagset-list {
+    max-height: 390px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.tagset-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 5px;
+    border-bottom: 1px solid #EEE5DF;
+    font-size: 10px;
+    line-height: 1.35;
+}
+.tagset-item:last-child { border-bottom: none; }
+.tagset-item code {
+    flex: 0 0 48px;
+    color: #24678C;
+    background: #E2F2FA;
+    border-radius: 5px;
+    padding: 3px 4px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 800;
+}
+.tagset-item span { color: #49392F; }
+
+.format-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+.format-item {
+    background: #EFF7FC;
+    border: 1px solid #D5E8F3;
+    border-radius: 11px;
+    padding: 10px 4px;
+    text-align: center;
+}
+.format-item:nth-child(3) {
+    background: #FFF2ED;
+    border-color: #F2DDD3;
+}
+.format-item i {
+    display: block;
+    font-size: 25px;
+    color: #4C92C1;
+    margin-bottom: 3px;
+}
+.format-item:nth-child(3) i { color: #D94B3E; }
+.format-item strong {
+    font-size: 10px;
+    color: #416078;
+}
+.file-limit {
+    margin: 11px 0 0;
+    color: #77736E;
+    font-size: 10px;
+}
+.file-limit i { color: #438FBF; margin-right: 4px; }
+
+/* ACTION BUTTONS */
+.analysis-submit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+.analysis-submit button {
+    min-width: 265px;
+    border: none;
+    border-radius: 35px;
+    padding: 13px 28px;
+    background: linear-gradient(120deg, #80513C, #573427);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 7px 15px rgba(80,49,37,.19);
+    transition: .2s;
+}
+.analysis-submit button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(80,49,37,.25);
+}
+.analysis-submit button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 125px;
+    padding: 13px 22px;
+    border: 1px solid #B8D7E8;
+    border-radius: 35px;
+    background: #E7F4FA;
+    color: #315B75;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+.back-button:hover {
+    background: #D8EEFA;
+    color: #244D67;
+    transform: translateY(-2px);
+}
+.error-message {
+    border-radius: 12px;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+    .mlp-sidebar { width: 115px; }
+    .analysis-grid { grid-template-columns: 1fr; }
+    .right-panel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .analysis-container { padding: 30px 14px 25px; }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    .mlp-layout { display: block; }
+    .mlp-sidebar {
+        width: 100%;
+        padding: 8px;
+    }
+    .sidebar-logo {
+        width: 100px;
+        height: 70px;
+        margin-bottom: 8px;
+    }
+    .sidebar-menu {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 5px;
+    }
+    .sidebar-menu a {
+        flex-direction: column;
+        justify-content: center;
+        min-width: 65px;
+        gap: 3px;
+        font-size: 9px;
+        padding: 8px 5px;
+    }
+    .analysis-header {
+        padding: 16px 14px 22px;
+        min-height: 85px;
+        align-items: flex-start;
+    }
+    .header-title {
+        gap: 10px;
+        flex: 1 1 100%;
+    }
+    .header-title > i { font-size: 29px; }
+    .header-title h1 { font-size: 21px; }
+    .header-title p { font-size: 10px; }
+    .header-actions {
+        display: flex;
+        gap: 5px;
+        margin-left: auto;
+    }
+    .user-pill {
+        max-width: 180px;
+        padding: 8px 9px;
+        font-size: 10px;
+    }
+    .header-icon { padding: 8px 9px; }
+    .analysis-container { padding: 28px 10px 25px; }
+    .analysis-tabs { gap: 2px; }
+    .analysis-tab {
+        font-size: 10px;
+        padding: 10px 3px;
+    }
+    .analysis-tab i { margin-right: 2px; }
+    .text-input { height: 190px; }
+    .right-panel { display: flex; }
+    .input-stats { font-size: 9px; }
+    .sample-title {
+        display: flex;
+        margin-bottom: 7px;
+    }
+    .analysis-submit { flex-direction: column-reverse; }
+    .analysis-submit button,
+    .back-button { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+<div class="mlp-layout">
+
+    <!-- BAR SISI -->
+    <aside class="mlp-sidebar">
+        <a href="/" aria-label="Halaman Utama MLP">
+            <img
+                src="{{ url_for('static', filename='images/mlp-logo.png') }}"
+                alt="Logo MLP"
+                class="sidebar-logo">
+        </a>
+
+        <nav class="sidebar-menu">
+            <a href="/">
+                <i class="bi bi-house-door-fill"></i>
+                Utama
+            </a>
+            <a href="/input" class="active">
+                <i class="bi bi-file-earmark-text"></i>
+                Analisis
+            </a>
+        </nav>
+    </aside>
+
+    <!-- KANDUNGAN UTAMA -->
+    <main class="main-area">
+
+        <header class="analysis-header">
+            <div class="header-title">
+                <i class="bi bi-file-earmark-text"></i>
+                <div>
+                    <h1>Analisis Penggolongan Kata</h1>
+                    <p>
+                        Kenal pasti golongan kata dalam teks Bahasa Melayu
+                        dengan mudah dan pantas.
+                    </p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button"
+                        class="header-icon"
+                        title="Notifikasi"
+                        id="notificationButton">
+                    <i class="bi bi-bell-fill"></i>
+                </button>
+
+                <div class="user-dropdown">
+                    <button type="button"
+                            class="user-pill"
+                            id="userMenuButton">
+                        <i class="bi bi-person-circle"></i>
+                        <span class="username-text">
+                            {% if current_user.is_authenticated %}
+                                {{ current_user.username }}
+                            {% else %}
+                                Pengguna MLP
+                            {% endif %}
+                        </span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+
+                    <div class="user-dropdown-menu" id="userDropdownMenu">
+                        <button type="button" id="profileButton">
+                            <i class="bi bi-person"></i>
+                            Profil Saya
+                        </button>
+
+                        <!-- LOG KELUAR -->
+                        <a href="{{ url_for('auth.logout') }}">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Log Keluar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MODAL PROFIL -->
+        <div class="profile-modal" id="profileModal">
+            <div class="profile-card">
+                <button type="button"
+                        class="profile-close"
+                        id="closeProfileButton">
+                    &times;
+                </button>
+                <i class="bi bi-person-circle profile-icon"></i>
+                <h3>Profil Pengguna</h3>
+                <p>Username</p>
+                <strong>
+                    {% if current_user.is_authenticated %}
+                        {{ current_user.username }}
+                    {% else %}
+                        Pengguna MLP
+                    {% endif %}
+                </strong>
+                <button type="button"
+                        class="profile-ok"
+                        id="profileOkButton">
+                    Tutup
+                </button>
+            </div>
+        </div>
+
+        <div class="analysis-container">
+
+            {% if error %}
+            <div class="alert alert-danger error-message" role="alert">
+                <i class="bi bi-exclamation-circle"></i>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form action="/processing"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  id="analysisForm">
+
+                <div class="analysis-grid">
+
+                    <!-- BAHAGIAN KIRI -->
+                    <section>
+                        <div class="analysis-tabs">
+                            <button type="button"
+                                    class="analysis-tab active"
+                                    data-tab="textPanel">
+                                <i class="bi bi-pencil"></i>
+                                Input Teks
+                            </button>
+                            <button type="button"
+                                    class="analysis-tab"
+                                    data-tab="uploadPanel">
+                                <i class="bi bi-upload"></i>
+                                Muat Naik Fail
+                            </button>
+                            <button type="button"
+                                    class="analysis-tab"
+                                    data-tab="advancedPanel">
+                                <i class="bi bi-gear"></i>
+                                Pilihan Lanjutan
+                            </button>
+                        </div>
+
+                        <!-- PANEL INPUT TEKS -->
+                        <div class="panel-card tab-panel active" id="textPanel">
+                            <div class="panel-heading">
+                                <h3>
+                                    <i class="bi bi-pencil"></i>
+                                    Masukkan Teks
+                                </h3>
+                                <button type="button"
+                                        class="clear-button"
+                                        id="clearText">
+                                    <i class="bi bi-trash3"></i>
+                                    Kosongkan
+                                </button>
+                            </div>
+
+                            <textarea
+                                id="textInput"
+                                name="user_text"
+                                class="text-input"
+                                maxlength="10000"
+                                placeholder="Taip atau tampal teks Bahasa Melayu di sini..."></textarea>
+
+                            <div class="input-stats">
+                                <div class="stat-group">
+                                    <span>
+                                        <i class="bi bi-file-text"></i>
+                                        Jumlah Perkataan:
+                                        <strong id="wordCount">0</strong>
+                                    </span>
+                                    <span>
+                                        <i class="bi bi-journal-text"></i>
+                                        Anggaran Ayat:
+                                        <strong id="sentenceCount">0</strong>
+                                    </span>
+                                </div>
+                                <span id="characterCount">0 / 10,000 aksara</span>
+                            </div>
+
+                            <!-- CONTOH AYAT -->
+                            <div class="sample-area">
+                                <span class="sample-title">
+                                    <i class="bi bi-quote"></i>
+                                    Contoh Ayat
+                                </span>
+                                <div class="sample-buttons">
+                                    <button type="button"
+                                            class="sample-btn"
+                                            data-sample="general">
+                                        <i class="bi bi-file-text"></i>
+                                        Ayat Umum
+                                    </button>
+                                    <button type="button"
+                                            class="sample-btn"
+                                            data-sample="news">
+                                        <i class="bi bi-newspaper"></i>
+                                        Teks Berita
+                                    </button>
+                                    <button type="button"
+                                            class="sample-btn"
+                                            data-sample="academic">
+                                        <i class="bi bi-journal-text"></i>
+                                        Teks Akademik
+                                    </button>
+                                    <button type="button"
+                                            class="sample-btn"
+                                            data-sample="social">
+                                        <i class="bi bi-chat-dots"></i>
+                                        Media Sosial
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                                                <!-- PANEL MUAT NAIK FAIL -->
+                        <div class="panel-card tab-panel" id="uploadPanel">
+                            <div class="panel-heading">
+                                <h3>
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                    Muat Naik Dokumen
+                                </h3>
+                            </div>
+
+                            <label class="upload-box" for="fileInput">
+                                <i class="bi bi-cloud-arrow-up"></i>
+                                <h4>Pilih fail untuk dianalisis</h4>
+                                <p>
+                                    Seret fail ke sini atau klik butang di bawah untuk memilih
+                                </p>
+                                <input
+                                    type="file"
+                                    id="fileInput"
+                                    name="uploaded_file"
+                                    accept=".txt,.docx,.pdf"
+                                    hidden>
+                                <span class="file-picker-button">
+                                    <i class="bi bi-folder2-open"></i>
+                                    Pilih Fail
+                                </span>
+                                <div class="selected-file" id="selectedFile">
+                                    Tiada fail dipilih
+                                </div>
+                            </label>
+
+                            <p class="file-limit">
+                                <i class="bi bi-info-circle"></i>
+                                Format: TXT, DOCX dan PDF. Saiz maksimum: 10 MB.
+                            </p>
+                        </div>
+
+                        <!-- PANEL PILIHAN LANJUTAN -->
+                        <div class="panel-card tab-panel" id="advancedPanel">
+                            <div class="panel-heading">
+                                <h3>
+                                    <i class="bi bi-sliders"></i>
+                                    Tetapan Pemprosesan
+                                </h3>
+                            </div>
+
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox"
+                                           name="preserve_case"
+                                           value="yes"
+                                           checked>
+                                    <strong style="display:inline">
+                                        Kekalkan huruf besar dan kecil
+                                    </strong>
+                                </label>
+                                <small>
+                                    Mengekalkan bentuk asal perkataan dalam teks.
+                                </small>
+                            </div>
+
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox"
+                                           name="include_punctuation"
+                                           value="yes"
+                                           checked>
+                                    <strong style="display:inline">
+                                        Kenal pasti tanda baca
+                                    </strong>
+                                </label>
+                                <small>
+                                    Membolehkan tanda baca dikenal pasti dalam hasil.
+                                </small>
+                            </div>
+
+                            <div class="setting-item">
+                                <strong>Had Input</strong>
+                                <small>
+                                    Ruang teks menyokong sehingga 10,000 aksara.
+                                    Had pemprosesan pelayan masih tertakluk
+                                    pada tetapan aplikasi.
+                                </small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- BAHAGIAN KANAN -->
+                    <aside class="right-panel">
+
+                        <!-- TAGSET -->
+                        <div class="side-card tagset-card">
+                            <h3>
+                                <i class="bi bi-tags-fill"></i>
+                                Tagset
+                            </h3>
+                            <p class="tagset-description">
+                                Senarai kod golongan kata yang digunakan dalam analisis.
+                            </p>
+
+                            <div class="tagset-list">
+                                <div class="tagset-item"><code>KN</code><span>Kata Nama</span></div>
+                                <div class="tagset-item"><code>KNK</code><span>Kata Nama Khas</span></div>
+                                <div class="tagset-item"><code>KGN</code><span>Kata Ganti Nama</span></div>
+                                <div class="tagset-item"><code>KGN1</code><span>Kata Ganti Nama Diri Pertama</span></div>
+                                <div class="tagset-item"><code>KGN2</code><span>Kata Ganti Nama Diri Kedua</span></div>
+                                <div class="tagset-item"><code>KGN3</code><span>Kata Ganti Nama Diri Ketiga</span></div>
+                                <div class="tagset-item"><code>KGNT</code><span>Kata Ganti Nama Tunjuk</span></div>
+                                <div class="tagset-item"><code>KK</code><span>Kata Kerja</span></div>
+                                <div class="tagset-item"><code>KA</code><span>Kata Adjektif</span></div>
+                                <div class="tagset-item"><code>KAdv</code><span>Kata Adverba</span></div>
+                                <div class="tagset-item"><code>KS</code><span>Kata Sendi Nama</span></div>
+                                <div class="tagset-item"><code>KH</code><span>Kata Hubung</span></div>
+                                <div class="tagset-item"><code>KB</code><span>Kata Bantu</span></div>
+                                <div class="tagset-item"><code>KBil</code><span>Kata Bilangan</span></div>
+                                <div class="tagset-item"><code>KPen</code><span>Kata Penentu</span></div>
+                                <div class="tagset-item"><code>KP</code><span>Kata Penguat</span></div>
+                                <div class="tagset-item"><code>KPem</code><span>Kata Pemeri</span></div>
+                                <div class="tagset-item"><code>KNaf</code><span>Kata Nafi</span></div>
+                                <div class="tagset-item"><code>KG</code><span>Kata Ganda</span></div>
+                                <div class="tagset-item"><code>TB</code><span>Tanda Baca</span></div>
+                            </div>
+                        </div>
+
+                        <!-- FORMAT YANG DISOKONG -->
+                        <div class="side-card">
+                            <h3>
+                                <i class="bi bi-file-earmark-text"></i>
+                                Format yang Disokong
+                            </h3>
+                            <div class="format-grid">
+                                <div class="format-item">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                    <strong>TXT</strong>
+                                </div>
+                                <div class="format-item">
+                                    <i class="bi bi-file-earmark-word-fill"></i>
+                                    <strong>DOCX</strong>
+                                </div>
+                                <div class="format-item">
+                                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                                    <strong>PDF</strong>
+                                </div>
+                            </div>
+                            <p class="file-limit">
+                                <i class="bi bi-info-circle"></i>
+                                Saiz maksimum fail: 10 MB
+                            </p>
+                        </div>
+                    </aside>
+                </div>
+
+                <!-- BUTANG TINDAKAN -->
+                <div class="analysis-submit">
+                    <a href="/" class="back-button">
+                        <i class="bi bi-arrow-left"></i>
+                        Kembali
+                    </a>
+                    <button type="submit" id="submitButton">
+                        <i class="bi bi-play-fill"></i>
+                        Analisis Penggolongan Kata
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<script>
+// DROPDOWN PENGGUNA
+const userMenuButton = document.getElementById("userMenuButton");
+const userDropdownMenu = document.getElementById("userDropdownMenu");
+
+userMenuButton.addEventListener("click", function(event) {
+    event.stopPropagation();
+    userDropdownMenu.classList.toggle("show");
+});
+
+document.addEventListener("click", function(event) {
+    if (!event.target.closest(".user-dropdown")) {
+        userDropdownMenu.classList.remove("show");
+    }
+});
+
+// PROFIL PENGGUNA
+const profileModal = document.getElementById("profileModal");
+const profileButton = document.getElementById("profileButton");
+const closeProfileButton = document.getElementById("closeProfileButton");
+const profileOkButton = document.getElementById("profileOkButton");
+
+profileButton.addEventListener("click", function() {
+    userDropdownMenu.classList.remove("show");
+    profileModal.classList.add("show");
+});
+
+function closeProfile() {
+    profileModal.classList.remove("show");
+}
+
+closeProfileButton.addEventListener("click", closeProfile);
+profileOkButton.addEventListener("click", closeProfile);
+
+profileModal.addEventListener("click", function(event) {
+    if (event.target === profileModal) {
+        closeProfile();
+    }
+});
+
+// TUTUP MODAL DENGAN ESCAPE
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeProfile();
+        userDropdownMenu.classList.remove("show");
+    }
+});
+
+// NOTIFIKASI
+document.getElementById("notificationButton").addEventListener("click", function() {
+    alert("Tiada notifikasi baharu buat masa ini.");
+});
+
+// ELEMEN INPUT
+const textInput = document.getElementById("textInput");
+const wordCount = document.getElementById("wordCount");
+const sentenceCount = document.getElementById("sentenceCount");
+const characterCount = document.getElementById("characterCount");
+const fileInput = document.getElementById("fileInput");
+const selectedFile = document.getElementById("selectedFile");
+
+// PERTUKARAN TAB
+const tabButtons = document.querySelectorAll(".analysis-tab");
+const tabPanels = document.querySelectorAll(".tab-panel");
+
+tabButtons.forEach(button => {
+    button.addEventListener("click", function() {
+        tabButtons.forEach(tab => tab.classList.remove("active"));
+        tabPanels.forEach(panel => panel.classList.remove("active"));
+
+        this.classList.add("active");
+
+        const target = document.getElementById(this.dataset.tab);
+        if (target) {
+            target.classList.add("active");
+        }
+    });
+});
+
+// KEMAS KINI STATISTIK INPUT
+function updateStatistics() {
+    const text = textInput.value.trim();
+
+    const words = text
+        ? text.split(/\s+/).filter(word => word.length > 0)
+        : [];
+
+    const sentences = text
+        ? text.split(/[.!?]+/).filter(sentence => sentence.trim().length > 0)
+        : [];
+
+    wordCount.textContent = words.length;
+    sentenceCount.textContent = sentences.length;
+    characterCount.textContent =
+        textInput.value.length.toLocaleString("ms-MY") +
+        " / 10,000 aksara";
+}
+
+textInput.addEventListener("input", updateStatistics);
+
+// KOSONGKAN TEKS
+document.getElementById("clearText").addEventListener("click", function() {
+    textInput.value = "";
+
+    document.querySelectorAll(".sample-btn").forEach(button => {
+        button.classList.remove("selected");
+    });
+
+    updateStatistics();
+});
+
+// CONTOH AYAT
+const samples = {
+    general:
+        "Ali membeli sebuah buku baharu di kedai. " +
+        "Dia membaca buku itu pada waktu petang.",
+
+    news:
+        "Kerajaan telah melaksanakan pelbagai inisiatif bagi meningkatkan taraf pendidikan negara. " +
+        "Usaha ini bertujuan untuk memberikan peluang pendidikan yang lebih baik kepada masyarakat.",
+
+    academic:
+        "Kajian ini bertujuan untuk mengenal pasti penggunaan bahasa dalam komunikasi digital. " +
+        "Dapatan kajian menunjukkan bahawa teknologi memainkan peranan penting dalam perkembangan bahasa.",
+
+    social:
+        "Aku memang suka belajar benda baharu sebab ilmu sangat penting. " +
+        "Kadang-kadang kita kena cuba sesuatu yang berbeza untuk tambah pengalaman."
+};
+
+document.querySelectorAll(".sample-btn").forEach(button => {
+    button.addEventListener("click", function() {
+        const sampleType = this.dataset.sample;
+        textInput.value = samples[sampleType] || "";
+
+        document.querySelectorAll(".sample-btn").forEach(btn => {
+            btn.classList.remove("selected");
+        });
+
+        this.classList.add("selected");
+        updateStatistics();
+
+        tabButtons.forEach(tab => tab.classList.remove("active"));
+        tabPanels.forEach(panel => panel.classList.remove("active"));
+
+        document.querySelector('[data-tab="textPanel"]').classList.add("active");
+        document.getElementById("textPanel").classList.add("active");
+
+        textInput.focus();
+    });
+});
+
+// PEMILIHAN FAIL
+fileInput.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) {
+        selectedFile.textContent = "Tiada fail dipilih";
+        return;
+    }
+
+    const allowedExtensions = ["txt", "docx", "pdf"];
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!allowedExtensions.includes(extension)) {
+        alert("Format fail tidak disokong. Sila pilih TXT, DOCX atau PDF.");
+        this.value = "";
+        selectedFile.textContent = "Tiada fail dipilih";
+        return;
+    }
+
+    const maxSize = 10 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+        alert("Saiz fail melebihi had 10 MB.");
+        this.value = "";
+        selectedFile.textContent = "Tiada fail dipilih";
+        return;
+    }
+
+    selectedFile.innerHTML =
+        '<i class="bi bi-check-circle-fill"></i> ' +
+        file.name +
+        " (" + (file.size / 1024 / 1024).toFixed(2) + " MB)";
+});
+
+// PENGESAHAN BORANG
+document.getElementById("analysisForm").addEventListener("submit", function(event) {
+    const text = textInput.value.trim();
+    const file = fileInput.files[0];
+
+    if (!text && !file) {
+        event.preventDefault();
+        alert("Sila masukkan teks atau muat naik fail sebelum membuat analisis.");
+        return;
+    }
+
+    const submitButton = document.getElementById("submitButton");
+    submitButton.disabled = true;
+    submitButton.innerHTML =
+        '<span class="spinner-border spinner-border-sm me-2"></span>' +
+        'Sedang menyediakan analisis...';
+});
+
+// KIRAAN AWAL
+updateStatistics();
+</script>
+</body>
+</html>

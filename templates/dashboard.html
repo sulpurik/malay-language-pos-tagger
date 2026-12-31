@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MLP Malay POS Tagger</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #172D48;
+            background:
+                radial-gradient(ellipse at 100% 35%, #C4E6F9 0%, transparent 40%),
+                radial-gradient(ellipse at 0% 100%, #B8DDF5 0%, transparent 32%),
+                linear-gradient(120deg, #F8FBFF, #E5F3FD);
+        }
+
+        /* NAVBAR */
+        .mlp-navbar {
+            width: 100%;
+            min-height: 70px;
+            background: #603729;
+            border-radius: 0 0 24px 24px;
+            box-shadow: 0 8px 25px rgba(65,42,33,.15);
+        }
+
+        .navbar-inner {
+            max-width: 1500px;
+            min-height: 70px;
+            margin: auto;
+            padding: 0 6.5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .brand-line {
+            width: 4px;
+            height: 34px;
+            background: #BDE4FA;
+            border-radius: 5px;
+        }
+
+        .brand-name {
+            font-size: 26px;
+            font-weight: 850;
+            letter-spacing: 2px;
+        }
+
+        .brand-divider {
+            height: 29px;
+            width: 1px;
+            background: rgba(255,255,255,.35);
+        }
+
+        .brand-description {
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 650;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-pill, .logout-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 17px;
+            border-radius: 35px;
+            background: #C7E9FC;
+            color: #603729;
+            text-decoration: none;
+            font-weight: 750;
+            font-size: 13px;
+            border: none;
+        }
+
+        .logout-pill { background: white; }
+
+        .user-pill:hover, .logout-pill:hover {
+            background: #E7F5FD;
+            color: #603729;
+        }
+
+        /* MAIN CONTAINER */
+        .dashboard-container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 32px 6.5% 30px;
+        }
+
+        /* WELCOME BANNER */
+        .welcome-banner {
+            min-height: 135px;
+            padding: 24px 34px;
+            background: linear-gradient(110deg, #70402D, #572D20);
+            border-radius: 23px;
+            box-shadow: 0 10px 25px rgba(96,55,41,.13);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .welcome-text h1 {
+            color: white;
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .welcome-text p {
+            color: #FFFFFF;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .welcome-icon {
+            min-width: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 13px;
+            color: #C7E9FC;
+        }
+
+        .welcome-icon i { font-size: 53px; }
+        .welcome-icon .fa-laptop { font-size: 70px; }
+
+        /* PROVIDER SECTION */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 7px;
+        }
+
+        .heading-line {
+            width: 6px;
+            height: 32px;
+            border-radius: 8px;
+            background: #218FC8;
+        }
+
+        .section-heading h2 {
+            color: #603729;
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .section-description {
+            color: #62758C;
+            font-size: 14px;
+            margin: 0 0 20px 19px;
+        }
+
+        /* PROVIDER GRID */
+        .provider-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .provider-card {
+            position: relative;
+            min-height: 125px;
+            padding: 18px 17px;
+            background: rgba(255,255,255,.88);
+            border: 1.5px solid #D2E7F5;
+            border-radius: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            transition: .25s ease;
+        }
+
+        .provider-card:hover {
+            transform: translateY(-3px);
+            border-color: #55B2E5;
+            box-shadow: 0 8px 18px rgba(52,139,190,.12);
+        }
+
+        .provider-card.selected {
+            background: #EFF8FE;
+            border: 2px solid #168FE0;
+            box-shadow: 0 8px 18px rgba(52,139,190,.12);
+        }
+
+        .provider-radio {
+            position: absolute;
+            top: 12px;
+            left: 13px;
+            width: 16px;
+            height: 16px;
+            accent-color: #168FE0;
+            cursor: pointer;
+        }
+
+        .provider-icon {
+            width: 58px;
+            height: 58px;
+            min-width: 58px;
+            margin-top: 10px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 29px;
+        }
+
+        .openai-icon { background: #FCEBF1; color: #D65B91; }
+        .gemini-icon { background: #FFF3DF; color: #E6A83F; }
+        .groq-icon { background: #FFF0DF; color: #ED7A35; }
+        .openrouter-icon { background: #E2F6FC; color: #32A8D7; }
+        .custom-icon { background: #F0EAFE; color: #9B7AC5; }
+
+        .provider-info {
+            margin-top: 17px;
+            min-width: 0;
+        }
+
+        .provider-info h3 {
+            color: #603729;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .provider-info p {
+            color: #71849A;
+            font-size: 12px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* SUBMIT BUTTON */
+        .continue-button {
+            width: 100%;
+            min-height: 52px;
+            margin-top: 23px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(110deg, #70402D, #572D20);
+            color: white;
+            font-size: 15px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .continue-button:hover {
+            background: #89513B;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(96,55,41,.2);
+        }
+
+        .continue-button i { margin-left: 9px; }
+
+        /* BASIC MODE */
+        .basic-mode-link {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            color: #087FC5;
+            font-size: 14px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .basic-mode-link:hover {
+            color: #603729;
+            text-decoration: underline;
+        }
+
+        .dashboard-container .alert { border-radius: 12px; }
+
+        /* RESPONSIVE */
+        @media (max-width: 1000px) {
+            .provider-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .welcome-text h1 { font-size: 26px; }
+        }
+
+        @media (max-width: 650px) {
+            .navbar-inner {
+                padding: 13px 5%;
+                flex-wrap: wrap;
+            }
+
+            .brand-name { font-size: 22px; }
+            .brand-description, .brand-divider { display: none; }
+
+            .navbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .dashboard-container { padding: 22px 15px; }
+
+            .welcome-banner {
+                padding: 22px;
+                min-height: auto;
+            }
+
+            .welcome-text h1 { font-size: 22px; }
+            .welcome-text p { font-size: 13px; }
+            .welcome-icon { display: none; }
+
+            .section-heading h2 { font-size: 21px; }
+            .section-description { font-size: 13px; }
+
+            .provider-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .provider-card {
+                min-height: 112px;
+                padding: 16px;
+            }
+
+            .provider-icon {
+                width: 53px;
+                height: 53px;
+                min-width: 53px;
+                font-size: 26px;
+            }
+
+            .provider-info h3 { font-size: 17px; }
+            .provider-info p { font-size: 12px; }
+
+            .continue-button { font-size: 14px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="mlp-navbar">
+    <div class="navbar-inner">
+
+        <a href="/" class="navbar-brand">
+            <span class="brand-line"></span>
+            <span class="brand-name">MLP</span>
+            <span class="brand-divider"></span>
+            <span class="brand-description">Malay Language POS Tagger</span>
+        </a>
+
+        <div class="navbar-actions">
+            <span class="user-pill">
+                <i class="fa-solid fa-user"></i>
+                Hai, {{ current_user.username }}
+            </span>
+
+            <a href="{{ url_for('auth.logout') }}" class="logout-pill">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Log Keluar
+            </a>
+        </div>
+
+    </div>
+</nav>
+
+<!-- DASHBOARD CONTENT -->
+<main class="dashboard-container">
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- WELCOME BANNER -->
+    <section class="welcome-banner">
+
+        <div class="welcome-text">
+            <h1>Selamat Datang ke Ruang Kerja MLP!</h1>
+            <p>
+                Hai, {{ current_user.username }}!
+                Pilih penyedia AI pilihan anda untuk memulakan analisis.
+            </p>
+        </div>
+
+        <div class="welcome-icon">
+            <i class="fa-solid fa-book-open"></i>
+            <i class="fa-solid fa-laptop"></i>
+        </div>
+
+    </section>
+
+    <!-- PROVIDER SELECTION -->
+    <section>
+
+        <div class="section-heading">
+            <span class="heading-line"></span>
+            <h2>Pilih Penyedia AI</h2>
+        </div>
+
+        <p class="section-description">
+            Pilih perkhidmatan AI untuk analisis penandaan
+            golongan kata Bahasa Melayu.
+        </p>
+
+        <!-- PROVIDER FORM -->
+        <form method="POST"
+              action="{{ url_for('select_provider') }}"
+              id="provider-form">
+
+            <div class="provider-grid">
+
+                <!-- OPENAI -->
+                <label class="provider-card">
+                    <input type="radio" name="provider" value="openai"
+                           class="provider-radio" required>
+
+                    <div class="provider-icon openai-icon">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+
+                    <div class="provider-info">
+                        <h3>OpenAI</h3>
+                        <p>Model AI untuk pemprosesan dan analisis teks.</p>
+                    </div>
+                </label>
+
+                <!-- GOOGLE GEMINI -->
+                <label class="provider-card">
+                    <input type="radio" name="provider" value="gemini"
+                           class="provider-radio">
+
+                    <div class="provider-icon gemini-icon">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+
+                    <div class="provider-info">
+                        <h3>Google Gemini</h3>
+                        <p>Model AI Google untuk pemprosesan bahasa yang pintar.</p>
+                    </div>
+                </label>
+
+                <!-- GROQ -->
+                <label class="provider-card">
+                    <input type="radio" name="provider" value="groq"
+                           class="provider-radio">
+
+                    <div class="provider-icon groq-icon">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+
+                    <div class="provider-info">
+                        <h3>Groq</h3>
+                        <p>Pemprosesan AI pantas untuk penandaan golongan kata Bahasa Melayu.</p>
+                    </div>
+                </label>
+
+                <!-- OPENROUTER -->
+                <label class="provider-card">
+                    <input type="radio" name="provider" value="openrouter"
+                           class="provider-radio">
+
+                    <div class="provider-icon openrouter-icon">
+                        <i class="fa-solid fa-globe"></i>
+                    </div>
+
+                    <div class="provider-info">
+                        <h3>OpenRouter</h3>
+                        <p>Akses pelbagai model AI yang disokong melalui satu API.</p>
+                    </div>
+                </label>
+
+                <!-- CUSTOM API -->
+                <label class="provider-card">
+                    <input type="radio" name="provider" value="custom"
+                           class="provider-radio">
+
+                    <div class="provider-icon custom-icon">
+                        <i class="fa-solid fa-gear"></i>
+                    </div>
+
+                    <div class="provider-info">
+                        <h3>API Tersuai</h3>
+                        <p>Sambungkan endpoint API tersuai yang serasi.</p>
+                    </div>
+                </label>
+
+            </div>
+
+            <!-- CONTINUE BUTTON -->
+            <button type="submit" class="continue-button">
+                <i class="fa-solid fa-gears"></i>
+                Teruskan ke Konfigurasi API
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </form>
+
+        <!-- BASIC MODE -->
+        <a href="/" class="basic-mode-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            Kembali ke Mod Asas
+        </a>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // PROVIDER CARD SELECTION
+    const providerCards = document.querySelectorAll(".provider-card");
+
+    providerCards.forEach(function(card) {
+        const radio = card.querySelector('input[type="radio"]');
+
+        radio.addEventListener("change", function() {
+            providerCards.forEach(function(item) {
+                item.classList.remove("selected");
+            });
+
+            if (radio.checked) {
+                card.classList.add("selected");
+            }
+        });
+    });
+
+    // FORM VALIDATION
+    document.getElementById("provider-form").addEventListener(
+        "submit",
+        function(event) {
+            const selectedProvider = document.querySelector(
+                'input[name="provider"]:checked'
+            );
+
+            if (!selectedProvider) {
+                event.preventDefault();
+                alert("Sila pilih penyedia AI terlebih dahulu.");
+            }
+        }
+    );
+</script>
+
+</body>
+</html>

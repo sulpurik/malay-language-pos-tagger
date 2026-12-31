@@ -1,0 +1,781 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kenali Sistem | Malay POS Tagger</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* KAD OBJEKTIF DAN CIRI SISTEM */
+        .about-page .objective-card,
+        .about-page .feature-card {
+            padding: 22px 18px !important;
+            min-height: auto !important;
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .about-page .objective-card h3,
+        .about-page .feature-card h3 {
+            font-size: 17px !important;
+            line-height: 1.4;
+            margin-top: 12px;
+            margin-bottom: 10px;
+        }
+
+        .about-page .objective-card p,
+        .about-page .feature-card p {
+            font-size: 13px !important;
+            line-height: 1.65 !important;
+            margin-bottom: 12px;
+        }
+
+        .about-page .about-icon,
+        .about-page .feature-icon {
+            width: 48px !important;
+            height: 48px !important;
+            font-size: 21px !important;
+            margin-bottom: 8px;
+        }
+
+        .about-page .feature-number {
+            font-size: 11px;
+            padding: 6px 13px;
+        }
+
+        .about-page .about-section .row.g-4 {
+            --bs-gutter-x: 1rem;
+            --bs-gutter-y: 1rem;
+        }
+
+        /* LATAR BELAKANG PEMBANGUN */
+        .developer-card {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            background: #ffffff;
+            border: 1px solid #dce8f1;
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 5px 20px rgba(67, 91, 112, 0.05);
+        }
+
+        .developer-photo {
+            width: 190px;
+            height: 240px;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 16px;
+            border: 4px solid #e8f3fc;
+            flex-shrink: 0;
+        }
+
+        .developer-info {
+            flex: 1;
+        }
+
+        .developer-info h3 {
+            color: #704b3e;
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .developer-role {
+            color: #258ec1;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .developer-biodata {
+            display: grid;
+            grid-template-columns: 115px 1fr;
+            gap: 9px 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #52677a;
+        }
+
+        .developer-biodata strong {
+            color: #704b3e;
+        }
+
+        .developer-description {
+            color: #52677a;
+            font-size: 14px;
+            line-height: 1.9;
+            margin-bottom: 0;
+            text-align: justify;
+        }
+
+        .developer-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .developer-heading i {
+            color: #2995c5;
+        }
+
+        /* LATAR BELAKANG PENYELIA */
+        .supervisor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .supervisor-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1px solid #dce8f1;
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 5px 20px rgba(67, 91, 112, 0.05);
+            overflow: hidden;
+        }
+
+        .supervisor-photo {
+            width: 125px;
+            height: 155px;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 16px;
+            border: 4px solid #e8f3fc;
+            flex-shrink: 0;
+        }
+
+        .supervisor-info {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .supervisor-info h3 {
+            color: #704b3e;
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .supervisor-role {
+            display: inline-block;
+            background: #e8f3fc;
+            color: #258ec1;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+
+        .supervisor-details {
+            color: #52677a;
+            font-size: 13px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .supervisor-details div {
+            margin-bottom: 3px;
+        }
+
+        .supervisor-details i {
+            color: #2995c5;
+            margin-right: 7px;
+        }
+
+        /* TABLET */
+        @media (max-width: 1100px) {
+            .supervisor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* TELEFON */
+        @media (max-width: 768px) {
+            .developer-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 22px;
+            }
+
+            .developer-photo {
+                width: 155px;
+                height: 195px;
+            }
+
+            .developer-biodata {
+                grid-template-columns: 1fr;
+                gap: 4px;
+                text-align: left;
+            }
+
+            .developer-description {
+                text-align: left;
+            }
+
+            .supervisor-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 22px;
+            }
+
+            .supervisor-photo {
+                width: 145px;
+                height: 175px;
+            }
+
+            .supervisor-info h3 {
+                font-size: 18px;
+            }
+
+            .about-page .objective-card,
+            .about-page .feature-card {
+                padding: 20px 15px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="about-page">
+
+    <!-- NAVBAR -->
+    <nav class="about-navbar">
+        <div class="navbar-inner">
+
+            <a href="{{ url_for('home') }}" class="about-logo">
+                <i class="bi bi-journal-text"></i>
+                <span>Malay POS Tagger</span>
+            </a>
+
+            <a href="{{ url_for('home') }}" class="back-button">
+                <i class="bi bi-arrow-left"></i>
+                Kembali
+            </a>
+
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="about-hero">
+
+        <div class="about-label">
+            <i class="bi bi-stars"></i>
+            MAKLUMAT SISTEM
+        </div>
+
+        <h1>
+            Kenali <span>Malay POS Tagger</span>
+        </h1>
+
+        <p>
+            Sistem penandaan golongan kata Bahasa Melayu
+            yang membantu pengguna mengenal pasti dan
+            menganalisis golongan kata dalam sesuatu teks
+            secara lebih sistematik.
+        </p>
+
+    </header>
+
+    <main class="about-content">
+
+        <!-- PENGENALAN -->
+        <section class="about-section">
+
+            <h2 class="section-title">
+                <i class="bi bi-info-circle-fill"></i>
+                Pengenalan Sistem
+            </h2>
+
+            <div class="about-card">
+
+                <p>
+                    Malay POS Tagger merupakan sebuah sistem
+                    berasaskan web yang dibangunkan untuk
+                    mengenal pasti dan menandakan golongan kata
+                    dalam teks Bahasa Melayu.
+
+                    <br><br>
+
+                    Sistem ini menggunakan teknologi kecerdasan
+                    buatan untuk membantu proses penandaan
+                    perkataan. Hasil penandaan kemudiannya
+                    diselaraskan melalui pemetaan berasaskan
+                    peraturan kepada kategori linguistik
+                    Bahasa Melayu.
+
+                    <br><br>
+
+                    Pengguna boleh memasukkan teks secara
+                    langsung atau memuat naik fail dalam
+                    format TXT, DOCX dan PDF untuk dianalisis.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- LATAR BELAKANG PEMBANGUN -->
+        <section class="about-section">
+
+            <h2 class="section-title developer-heading">
+                <i class="bi bi-person-circle"></i>
+                Latar Belakang Pembangun
+            </h2>
+
+            <div class="developer-card">
+
+                <img
+                    src="{{ url_for('static', filename='images/developer.jpg') }}"
+                    alt="Gambar Nurin Alyssa"
+                    class="developer-photo"
+                >
+
+                <div class="developer-info">
+
+                    <h3>
+                        Nurin Alyssa Binti Mohameed Shahran
+                    </h3>
+
+                    <div class="developer-role">
+                        Pelajar Tahun Akhir
+                    </div>
+
+                    <div class="developer-biodata">
+
+                        <strong>Program</strong>
+                        <span>Linguistik dan Teknologi Maklumat</span>
+
+                        <strong>Institusi</strong>
+                        <span>Universiti Utara Malaysia (UUM)</span>
+
+                        <strong>Projek</strong>
+                        <span>Malay POS Tagger</span>
+
+                    </div>
+
+                    <p class="developer-description">
+                        Pembangunan Malay POS Tagger merupakan
+                        sebahagian daripada projek tahun akhir
+                        yang memberi tumpuan kepada penandaan
+                        golongan kata Bahasa Melayu secara
+                        automatik. Projek ini tercetus daripada
+                        keperluan untuk menyediakan satu platform
+                        yang dapat membantu pengguna mengenal pasti
+                        kategori golongan kata dalam sesuatu teks
+                        dengan lebih mudah dan sistematik.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- LATAR BELAKANG PENYELIA -->
+        <section class="about-section">
+
+            <h2 class="section-title developer-heading">
+                <i class="bi bi-people-fill"></i>
+                Latar Belakang Penyelia Projek
+            </h2>
+
+            <div class="supervisor-grid">
+
+                <!-- PENYELIA SLCP -->
+                <div class="supervisor-card">
+
+                    <img
+                        src="{{ url_for('static', filename='images/supervisor_slcp.jfif') }}"
+                        alt="Dr. Mohamad Zakuan bin Tuan Ibrahim"
+                        class="supervisor-photo"
+                    >
+
+                    <div class="supervisor-info">
+
+                        <h3>
+                            Dr. Mohamad Zakuan bin Tuan Ibrahim
+                        </h3>
+
+                        <span class="supervisor-role">
+                            Penyelia SLCP
+                        </span>
+
+                        <div class="supervisor-details">
+
+                            <div>
+                                <i class="bi bi-building"></i>
+                                UUM College of Arts and Sciences
+                            </div>
+
+                            <div>
+                                <i class="bi bi-mortarboard-fill"></i>
+                                School of Languages, Civilisation and Philosophy
+                            </div>
+
+                            <div>
+                                <i class="bi bi-envelope-fill"></i>
+                                zakuan@uum.edu.my
+                            </div>
+
+                            <div>
+                                <i class="bi bi-telephone-fill"></i>
+                                049285546
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- PENYELIA SOC -->
+                <div class="supervisor-card">
+
+                    <img
+                        src="{{ url_for('static', filename='images/supervisor_soc.jfif') }}"
+                        alt="Mohd. Zabidin bin Husin"
+                        class="supervisor-photo"
+                    >
+
+                    <div class="supervisor-info">
+
+                        <h3>
+                            Mohd. Zabidin bin Husin
+                        </h3>
+
+                        <span class="supervisor-role">
+                            Penyelia SOC
+                        </span>
+
+                        <div class="supervisor-details">
+
+                            <div>
+                                <i class="bi bi-building"></i>
+                                UUM College of Arts and Sciences
+                            </div>
+
+                            <div>
+                                <i class="bi bi-mortarboard-fill"></i>
+                                School of Computing
+                            </div>
+
+                            <div>
+                                <i class="bi bi-envelope-fill"></i>
+                                zabidin@uum.edu.my
+                            </div>
+
+                            <div>
+                                <i class="bi bi-telephone-fill"></i>
+                                049285173
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- OBJEKTIF -->
+        <section class="about-section">
+
+            <h2 class="section-title">
+                <i class="bi bi-bullseye"></i>
+                Objektif Sistem
+            </h2>
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <div class="about-card objective-card">
+
+                        <div class="about-icon">
+                            <i class="bi bi-search-heart"></i>
+                        </div>
+
+                        <h3>Pengenalpastian Golongan Kata</h3>
+
+                        <p>
+                            Membantu mengenal pasti kategori
+                            golongan kata dalam teks Bahasa Melayu
+                            berdasarkan analisis linguistik.
+                        </p>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="about-card objective-card">
+
+                        <div class="about-icon">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+
+                        <h3>Analisis Berbantukan AI</h3>
+
+                        <p>
+                            Memanfaatkan teknologi kecerdasan
+                            buatan untuk membantu proses
+                            penandaan golongan kata.
+                        </p>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="about-card objective-card">
+
+                        <div class="about-icon">
+                            <i class="bi bi-file-earmark-arrow-down"></i>
+                        </div>
+
+                        <h3>Pengurusan Hasil</h3>
+
+                        <p>
+                            Membolehkan pengguna menyemak dan
+                            mengeksport hasil penandaan dalam
+                            format CSV dan TXT.
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CIRI-CIRI SISTEM -->
+        <section class="about-section">
+
+            <h2 class="section-title">
+                <i class="bi bi-stars"></i>
+                Ciri-ciri Sistem
+            </h2>
+
+            <p class="mb-3" style="color:#52677A;line-height:1.8;">
+                Malay POS Tagger menyediakan lima ciri utama
+                bagi memudahkan pengguna menjalankan analisis
+                golongan kata Bahasa Melayu.
+            </p>
+
+            <div class="row g-3">
+
+                <!-- CIRI 1 -->
+                <div class="col-md-4">
+                    <div class="feature-card feature-blue">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-search-heart"></i>
+                        </div>
+
+                        <h3>Mengenal Pasti Golongan Kata</h3>
+
+                        <p>
+                            Menganalisis teks Bahasa Melayu
+                            dan mengenal pasti golongan kata
+                            bagi setiap perkataan.
+                        </p>
+
+                        <span class="feature-number">CIRI 01</span>
+
+                    </div>
+                </div>
+
+                <!-- CIRI 2 -->
+                <div class="col-md-4">
+                    <div class="feature-card feature-peach">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-table"></i>
+                        </div>
+
+                        <h3>Memaparkan Hasil Penandaan</h3>
+
+                        <p>
+                            Memaparkan perkataan bersama
+                            label golongan kata dalam bentuk
+                            jadual yang tersusun.
+                        </p>
+
+                        <span class="feature-number">CIRI 02</span>
+
+                    </div>
+                </div>
+
+                <!-- CIRI 3 -->
+                <div class="col-md-4">
+                    <div class="feature-card feature-purple">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                        </div>
+
+                        <h3>Ringkasan Statistik</h3>
+
+                        <p>
+                            Memaparkan ringkasan bilangan
+                            dan taburan golongan kata yang
+                            dikenal pasti dalam teks.
+                        </p>
+
+                        <span class="feature-number">CIRI 03</span>
+
+                    </div>
+                </div>
+
+                <!-- CIRI 4 -->
+                <div class="col-md-4">
+                    <div class="feature-card feature-mint">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-person-check-fill"></i>
+                        </div>
+
+                        <h3>Mod Pengguna Basic</h3>
+
+                        <p>
+                            Membolehkan pengguna menggunakan
+                            fungsi asas sistem tanpa perlu
+                            mendaftar atau log masuk.
+                        </p>
+
+                        <span class="feature-number">CIRI 04</span>
+
+                    </div>
+                </div>
+
+                <!-- CIRI 5 -->
+                <div class="col-md-4">
+                    <div class="feature-card feature-cream">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-key-fill"></i>
+                        </div>
+
+                        <h3>Mod Pengguna Berdaftar</h3>
+
+                        <p>
+                            Membolehkan pengguna log masuk
+                            dan memasukkan API Key sendiri
+                            untuk menjalankan proses
+                            penandaan golongan kata.
+                        </p>
+
+                        <span class="feature-number">CIRI 05</span>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PANDUAN PDF -->
+        <section class="about-section">
+
+            <h2 class="section-title">
+                <i class="bi bi-book-half"></i>
+                Panduan Penggunaan Sistem
+            </h2>
+
+            <div class="download-guide">
+
+                <div class="guide-content">
+
+                    <h3>
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                        Panduan Pengguna Malay POS Tagger
+                    </h3>
+
+                    <p>
+                        Dapatkan panduan lengkap untuk mengetahui
+                        cara menggunakan sistem, menjalankan
+                        analisis dan memahami hasil penandaan
+                        golongan kata.
+                    </p>
+
+                    <div class="mt-4">
+
+                        <a href="{{ url_for('static',
+                            filename='docs/panduan_pengguna.pdf') }}"
+                           class="download-button"
+                           download>
+
+                            <i class="bi bi-download"></i>
+                            Muat Turun Panduan PDF
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="guide-pdf-icon">
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CALL TO ACTION -->
+        <section class="about-cta">
+
+            <h2>Bersedia untuk Mula?</h2>
+
+            <p>
+                Mulakan analisis teks Bahasa Melayu
+                menggunakan Malay POS Tagger.
+            </p>
+
+            <a href="{{ url_for('input_page') }}"
+               class="start-button">
+
+                Mula Analisis
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="about-footer">
+
+        <p>
+            © 2026 Malay POS Tagger.
+            Sistem Penandaan Golongan Kata Bahasa Melayu.
+        </p>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

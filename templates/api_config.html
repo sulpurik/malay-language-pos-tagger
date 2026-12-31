@@ -1,0 +1,832 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Konfigurasi API | MLP Malay POS Tagger</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #172D48;
+            background:
+                radial-gradient(ellipse at 100% 35%, #C4E6F9 0%, transparent 40%),
+                radial-gradient(ellipse at 0% 100%, #B8DDF5 0%, transparent 32%),
+                linear-gradient(120deg, #F8FBFF, #E5F3FD);
+        }
+
+        /* NAVBAR */
+
+        .mlp-navbar {
+            width: 100%;
+            min-height: 76px;
+            background: linear-gradient(110deg, #70402D, #572D20);
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 8px 25px rgba(65,42,33,.15);
+        }
+
+        .navbar-inner {
+            max-width: 1500px;
+            min-height: 76px;
+            margin: auto;
+            padding: 0 6.5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .brand-line {
+            width: 5px;
+            height: 38px;
+            background: #BDE4FA;
+            border-radius: 5px;
+        }
+
+        .brand-name {
+            font-size: 30px;
+            font-weight: 850;
+            letter-spacing: 2px;
+        }
+
+        .brand-description {
+            font-size: 17px;
+            font-weight: 650;
+            color: white;
+        }
+
+        .brand-divider {
+            width: 1px;
+            height: 32px;
+            background: rgba(255,255,255,.4);
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-pill,
+        .logout-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 20px;
+            border-radius: 35px;
+            background: #D7EEFC;
+            color: #603729;
+            text-decoration: none;
+            font-weight: 750;
+            font-size: 14px;
+        }
+
+        .logout-pill {
+            background: white;
+        }
+
+        .user-pill:hover,
+        .logout-pill:hover {
+            color: #603729;
+            background: #EAF6FD;
+        }
+
+        /* MAIN */
+
+        .config-container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 25px 35px;
+        }
+
+        .config-card {
+            position: relative;
+            overflow: hidden;
+            background: rgba(255,255,255,.94);
+            border: 1px solid rgba(255,255,255,.95);
+            border-radius: 32px;
+            padding: 35px 42px 28px;
+            box-shadow: 0 14px 40px rgba(64,108,141,.15);
+        }
+
+        .config-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* HEADER */
+
+        .config-header {
+            margin-bottom: 25px;
+        }
+
+        .config-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 19px;
+            border-radius: 30px;
+            background: #E2F3FD;
+            color: #087FC5;
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 13px;
+        }
+
+        .config-header h1 {
+            color: #603729;
+            font-size: 32px;
+            font-weight: 850;
+            margin-bottom: 8px;
+        }
+
+        .config-header p {
+            color: #62758C;
+            font-size: 16px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* FORM */
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #603729;
+            font-size: 16px;
+            font-weight: 750;
+            margin-bottom: 9px;
+        }
+
+        .form-group label i {
+            color: #168FCB;
+            margin-right: 9px;
+            width: 20px;
+        }
+
+        .form-control,
+        .form-select {
+            width: 100%;
+            min-height: 49px;
+            padding: 11px 16px;
+            border: 1.5px solid #D1DFEC;
+            border-radius: 13px;
+            background-color: #FBFDFF;
+            color: #263B52;
+            font-size: 15px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #269BDB;
+            box-shadow: 0 0 0 4px rgba(38,155,219,.12);
+            background-color: white;
+        }
+
+        .form-control[readonly] {
+            background: #F5FAFE;
+            color: #603729;
+            font-weight: 650;
+        }
+
+        .form-help {
+            display: block;
+            margin-top: 7px;
+            color: #71849A;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* API KEY */
+
+        .api-key-group {
+            display: flex;
+            width: 100%;
+        }
+
+        .api-key-group .form-control {
+            border-radius: 13px 0 0 13px;
+        }
+
+        .toggle-key {
+            min-width: 105px;
+            border: 1.5px solid #D1DFEC;
+            border-left: none;
+            border-radius: 0 13px 13px 0;
+            background: #E6F4FD;
+            color: #087FC5;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .toggle-key:hover {
+            background: #CDEBFC;
+        }
+
+        /* CUSTOM API */
+
+        .custom-section {
+            display: none;
+        }
+
+        /* SECURITY */
+
+        .security-note {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            padding: 17px 20px;
+            margin: 24px 0;
+            border-radius: 15px;
+            background: #E3F3FE;
+            color: #315A7C;
+        }
+
+        .security-icon {
+            color: #087FC5;
+            font-size: 25px;
+            margin-top: 2px;
+        }
+
+        .security-note strong {
+            display: block;
+            color: #075D99;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .security-note p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* BUTTON */
+
+        .submit-button {
+            width: 100%;
+            min-height: 57px;
+            border: none;
+            border-radius: 13px;
+            background: linear-gradient(110deg, #81452D, #572D20);
+            color: white;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .submit-button:hover {
+            background: #89513B;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(96,55,41,.2);
+        }
+
+        .submit-button i {
+            margin-right: 10px;
+        }
+
+        .back-link {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 22px;
+            color: #087FC5;
+            font-size: 15px;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #603729;
+            text-decoration: underline;
+        }
+
+        .config-card .alert {
+            border-radius: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 750px) {
+
+            .navbar-inner {
+                padding: 14px 5%;
+                flex-wrap: wrap;
+            }
+
+            .brand-name {
+                font-size: 23px;
+            }
+
+            .brand-description,
+            .brand-divider {
+                display: none;
+            }
+
+            .navbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .config-container {
+                margin-top: 20px;
+                padding: 0 15px 25px;
+            }
+
+            .config-card {
+                padding: 27px 20px;
+                border-radius: 23px;
+            }
+
+            .config-header h1 {
+                font-size: 25px;
+            }
+
+            .config-header p {
+                font-size: 14px;
+            }
+
+            .security-note {
+                padding: 14px;
+            }
+
+            .toggle-key {
+                min-width: 75px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="mlp-navbar">
+
+    <div class="navbar-inner">
+
+        <a href="/" class="navbar-brand">
+
+            <span class="brand-line"></span>
+
+            <span class="brand-name">MLP</span>
+
+            <span class="brand-divider"></span>
+
+            <span class="brand-description">
+                Malay POS Tagger Bahasa Melayu
+            </span>
+
+        </a>
+
+        <div class="navbar-actions">
+
+            <span class="user-pill">
+                <i class="fa-solid fa-user"></i>
+                Hai, {{ current_user.username }}
+            </span>
+
+            <a href="{{ url_for('auth.logout') }}"
+               class="logout-pill">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Log Keluar
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="config-container">
+
+    <div class="config-card">
+
+        <div class="config-content">
+
+            <!-- HEADER -->
+
+            <div class="config-header">
+
+                <span class="config-label">
+                    <i class="fa-solid fa-gear"></i>
+                    KONFIGURASI API
+                </span>
+
+                <h1>Sambungkan Penyedia AI Anda</h1>
+
+                <p>
+                    Konfigurasikan kelayakan API peribadi anda
+                    sebelum memulakan penandaan golongan kata.
+                </p>
+
+            </div>
+
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+
+                    <div class="alert alert-{{ category }} alert-dismissible fade show">
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+            {% endwith %}
+
+
+            <!-- CONFIGURATION FORM -->
+
+            <form method="POST"
+                  action="{{ url_for('save_api_config') }}"
+                  id="api-config-form"
+                  data-provider="{{ provider }}">
+
+                <!-- SELECTED PROVIDER -->
+
+                <div class="form-group">
+
+                    <label for="provider-display">
+                        <i class="fa-solid fa-layer-group"></i>
+                        Penyedia AI yang Dipilih
+                    </label>
+
+                    <input
+                        type="text"
+                        id="provider-display"
+                        class="form-control"
+                        value="{{ provider|upper }}"
+                        readonly
+                    >
+
+                </div>
+
+
+                <!-- AI MODEL -->
+
+                <div class="form-group">
+
+                    <label for="model-select">
+                        <i class="fa-solid fa-robot"></i>
+                        Model AI
+                    </label>
+
+                    <select
+                        id="model-select"
+                        class="form-select"
+                        {% if provider != 'custom' %}required{% endif %}
+                    >
+
+                        <option value="">Pilih Model AI</option>
+
+                        {% for model in models %}
+
+                            <option value="{{ model.id }}">
+                                {{ model.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <!-- CUSTOM MODEL -->
+
+                    <div id="custom-model-section" class="custom-section">
+
+                        <input
+                            type="text"
+                            id="custom-model"
+                            class="form-control"
+                            placeholder="Masukkan ID model API anda"
+                        >
+
+                        <small class="form-help">
+                            Masukkan ID model yang disokong oleh API tersuai anda.
+                        </small>
+
+                    </div>
+
+                    <small class="form-help" id="model-help">
+                        Pilih model AI yang disokong oleh penyedia anda.
+                    </small>
+
+                    <!-- HIDDEN MODEL FIELD -->
+
+                    <input
+                        type="hidden"
+                        name="model"
+                        id="model-value"
+                    >
+
+                </div>
+
+
+                <!-- PERSONAL API KEY -->
+
+                <div class="form-group">
+
+                    <label for="api_key">
+                        <i class="fa-solid fa-key"></i>
+                        Kunci API Peribadi
+                    </label>
+
+                    <div class="api-key-group">
+
+                        <input
+                            type="password"
+                            name="api_key"
+                            id="api_key"
+                            class="form-control"
+                            placeholder="Masukkan kunci API peribadi anda"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-key"
+                            id="toggle-key"
+                        >
+                            <i class="fa-regular fa-eye"></i>
+                            Tunjuk
+                        </button>
+
+                    </div>
+
+                    <small class="form-help">
+                        Gunakan kunci API anda sendiri daripada penyedia yang dipilih.
+                    </small>
+
+                </div>
+
+
+                <!-- CUSTOM API ENDPOINT -->
+
+                <div class="form-group custom-section"
+                     id="endpoint-section">
+
+                    <label for="base_url">
+                        <i class="fa-solid fa-link"></i>
+                        Endpoint API Tersuai
+                    </label>
+
+                    <input
+                        type="url"
+                        name="base_url"
+                        id="base_url"
+                        class="form-control"
+                        placeholder="https://your-api-endpoint.com/v1"
+                    >
+
+                    <small class="form-help">
+                        Gunakan endpoint API yang serasi dengan OpenAI Chat Completions.
+                    </small>
+
+                </div>
+
+
+                <!-- SECURITY NOTICE -->
+
+                <div class="security-note">
+
+                    <div class="security-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+                    <div>
+
+                        <strong>Pemberitahuan Keselamatan</strong>
+
+                        <p>
+                            Kunci API anda akan disulitkan (encrypted)
+                            sebelum disimpan dalam pangkalan data.
+                            Jangan sekali-kali berkongsi kunci API anda
+                            dengan pihak lain.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SUBMIT -->
+
+                <button type="submit" class="submit-button">
+
+                    <i class="fa-solid fa-plug"></i>
+
+                    Uji Sambungan & Teruskan
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </button>
+
+            </form>
+
+
+            <!-- BACK TO DASHBOARD -->
+
+            <a href="{{ url_for('dashboard') }}" class="back-link">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+                Kembali ke Pemilihan Penyedia AI
+
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    // =====================================
+    // GET SELECTED PROVIDER
+    // =====================================
+
+    const configForm = document.getElementById("api-config-form");
+
+    const provider = configForm.dataset.provider;
+
+
+    // =====================================
+    // ELEMENTS
+    // =====================================
+
+    const modelSelect = document.getElementById("model-select");
+
+    const modelValue = document.getElementById("model-value");
+
+    const customModelSection = document.getElementById("custom-model-section");
+
+    const customModelInput = document.getElementById("custom-model");
+
+    const modelHelp = document.getElementById("model-help");
+
+    const endpointSection = document.getElementById("endpoint-section");
+
+    const endpointInput = document.getElementById("base_url");
+
+    const apiKeyInput = document.getElementById("api_key");
+
+    const toggleKeyButton = document.getElementById("toggle-key");
+
+
+    // =====================================
+    // CUSTOM API CONFIGURATION
+    // =====================================
+
+    if (provider === "custom") {
+
+        customModelSection.style.display = "block";
+
+        endpointSection.style.display = "block";
+
+        modelSelect.style.display = "none";
+
+        modelSelect.required = false;
+
+        customModelInput.required = true;
+
+        endpointInput.required = true;
+
+        modelHelp.style.display = "none";
+
+    }
+
+
+    // =====================================
+    // SHOW / HIDE API KEY
+    // =====================================
+
+    toggleKeyButton.addEventListener("click", function() {
+
+        const isHidden = apiKeyInput.type === "password";
+
+        apiKeyInput.type = isHidden ? "text" : "password";
+
+        toggleKeyButton.innerHTML = isHidden
+            ? '<i class="fa-regular fa-eye-slash"></i> Sembunyi'
+            : '<i class="fa-regular fa-eye"></i> Tunjuk';
+
+    });
+
+
+    // =====================================
+    // FORM VALIDATION
+    // =====================================
+
+    configForm.addEventListener("submit", function(event) {
+
+        let selectedModel = "";
+
+        if (provider === "custom") {
+
+            selectedModel = customModelInput.value.trim();
+
+            if (!selectedModel) {
+
+                event.preventDefault();
+
+                alert("Sila masukkan ID model API tersuai.");
+
+                customModelInput.focus();
+
+                return;
+
+            }
+
+            if (!endpointInput.value.trim()) {
+
+                event.preventDefault();
+
+                alert("Sila masukkan endpoint API tersuai.");
+
+                endpointInput.focus();
+
+                return;
+
+            }
+
+        } else {
+
+            selectedModel = modelSelect.value;
+
+            if (!selectedModel) {
+
+                event.preventDefault();
+
+                alert("Sila pilih model AI terlebih dahulu.");
+
+                modelSelect.focus();
+
+                return;
+
+            }
+
+        }
+
+        modelValue.value = selectedModel;
+
+        if (!apiKeyInput.value.trim()) {
+
+            event.preventDefault();
+
+            alert("Sila masukkan kunci API peribadi anda.");
+
+            apiKeyInput.focus();
+
+            return;
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

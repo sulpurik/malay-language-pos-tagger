@@ -1,0 +1,10 @@
+Flask
+groq
+python-dotenv
+python-docx
+pypdf
+mysql-connector-python
+cryptography
+Flask-Login
+requests
+
