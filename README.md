@@ -71,18 +71,21 @@ The system consists of several main components that work together to perform Mal
 
 ### Main Processing Flow
 
-<p align="center">
-  <img src="docs/screenshots/system-architecture.png" width="85%" alt="System Architecture">
-</p>
+The Malay Language POS Tagger System follows a structured processing flow to analyse Malay text and generate POS tagging results.
 
-### Processing Steps
+1. **User Input:** Users enter or submit Malay text through the web application.
 
-1. **User Input:** Users submit Malay text through the web interface.
-2. **Backend Processing:** Flask handles the submitted input and application requests.
-3. **AI Integration:** The selected AI provider analyses the Malay text.
-4. **POS Tagging:** Each token is assigned an appropriate grammatical category.
-5. **Morphological Classification:** Words are classified according to their morphological structures.
-6. **Result Display:** The tagging results are presented through the web interface.
+2. **Text Processing:** The system receives and processes the submitted text before performing linguistic analysis.
+
+3. **AI Provider Selection:** Users can select an available AI provider, such as Groq, Gemini, OpenAI or OpenRouter, for the tagging process.
+
+4. **POS Tagging:** The selected AI model analyses the text and assigns grammatical categories to each token based on Malay language rules and context.
+
+5. **Morphological Classification:** Each token is classified according to its morphological structure, including Kata Tunggal, Kata Terbitan, Kata Ganda and Kata Majmuk.
+
+6. **Result Processing:** The system processes the generated tagging output for presentation.
+
+7. **Result Display:** The POS tagging and morphological classification results are displayed through the web interface.
 
 ---
 
